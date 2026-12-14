@@ -19,8 +19,18 @@ SolidusAdmin routes have preference over Spree::Admin if the following condition
 1. The `Show Legacy UI` button is switched off at the bottom of the admin sidebar
 2. The resource's action is implemented in SolidusAdmin
 3. The routes are drawn and not excluded by the `SolidusAdmin::Config['enable_alpha_features']` flag
+4. `SolidusAdmin::Config.force_legacy_admin_proc.call(req)` method returns `false`
 
-During this transitory period make sure you follow instructions that matches the actual admin engine being 
+We recognize that some stores may have overrides to `Spree::Admin` that cannot be transitioned to the `SolidusAdmin` at this time, so we have provided the `SolidusAdmin::Config.force_legacy_admin_proc` configuration proc to allow for this.
+For example, this configuration snippet would ensure that the legacy orders index page is used, even if the new `SolidusAdmin` is enabled.
+
+```rb
+SolidusAdmin::Config.force_legacy_admin_proc = ->(req) {
+  req.path.start_with?('/admin/orders')
+}
+```
+
+During this transitory period make sure you follow instructions that matches the actual admin engine being
 used for the particular resource.
 
 ## Designing your feature
