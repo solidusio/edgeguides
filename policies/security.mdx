@@ -20,11 +20,21 @@ The following table represents the latest versions with their release date, EOL 
 
 **We promise to be always responsive and thankful to those who report any security vulnerabilities following the instructions described here.**
 
-All security bugs in Solidus should be reported through our [vulnerability disclosure program page at HackerOne](https://hackerone.com/solidus). This will deliver a message to a subset of the Core Team who handle security issues. Your report will be acknowledged as soon as possible and we'll try to get in touch within 5 days.
+Report security bugs privately through GitHub. In the repository that contains the bug, open the **Security and quality** tab and click **Report a vulnerability**. For Solidus itself, use the [report form of `solidusio/solidus`](https://github.com/solidusio/solidus/security/advisories/new). Extensions in the `solidusio` and `solidusio-contrib` organizations take reports in their own repositories. You need a GitHub account to send a report.
 
-We may ask you to access the Security Advisory created in GitHub to help us discover more about the report, fix it, and also to keep you informed on progress.
+Please don't report security bugs in public issues, pull requests or discussions.
 
-Alternatively, you’ll just receive a detailed response indicating the next steps in handling your report. After the first reply to your report, the security team will keep you informed of the progress being made towards a fix and full announcement. These updates will be sent at least every 5 days.
+:::info
+
+We no longer accept reports through HackerOne. Reports that are already open there are still handled there.
+
+:::
+
+Your report goes to the maintainers who handle security issues for that repository. It will be acknowledged as soon as possible and we'll try to get in touch within 5 days.
+
+GitHub turns your report into a private security advisory that only you and those maintainers can see. We use it to find out more about the report, to fix it, and to keep you informed on progress.
+
+After the first reply to your report, the security team will keep you informed of the progress being made towards a fix and full announcement. These updates will be posted on the advisory at least every 5 days.
 
 If you have not received a reply to your report within 5 days, or have not heard from the security team for the past 5 days, please, either:
 
@@ -47,7 +57,7 @@ All response target times are tracked and reported in business days. Business da
 
 #### 2\. Vulnerability Fixed
 
-*   A new [Security Advisory](https://help.github.com/en/articles/about-maintainer-security-advisories) is created in GitHub to privately discuss and fix the vulnerability reported. This will also allow publishing a security alert to Solidus users directly on GitHub, only visible to repository users with admin permissions.
+*   The report is accepted as a draft [Security Advisory](https://docs.github.com/en/code-security/concepts/vulnerability-reporting-and-management/repository-security-advisories) in GitHub, where the vulnerability is discussed and fixed privately.
 *   Fixes are prepared for all releases which are still supported. These fixes are not committed to the public repository but rather held privately pending the announcement.
 
 #### 3\. Vulnerability Published
@@ -67,7 +77,7 @@ If you have any suggestions to improve this policy, please send an email to the 
 
 ## Additional Security Initiatives
 
-In addition to the Disclosure Program above we also enforce the security of the codebase and released gems through the following initiatives:
+In addition to the disclosure process above we also enforce the security of the codebase and released gems through the following initiatives:
 
 *   **Two mandatory PR reviews from the Core Team:** Before merging any PR we need two mandatory reviews from members of the Core Team, which helps spot security issues.
 *   **Multi-factor authentication enabled on RubyGems:** All users who have permissions to release a core gem of Solidus need to have [multi-factor authentication enabled on RubyGems](https://guides.rubygems.org/setting-up-multifactor-authentication/) to avoid gem hijacking.
