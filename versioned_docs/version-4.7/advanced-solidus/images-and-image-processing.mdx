@@ -26,6 +26,102 @@ While Paperclip is deprecated and will be removed in the near future, Solidus pr
 compatibility layer that abstracts the differences between the two libraries, in order to offer an
 easier migration path to existing Paperclip users.
 
+## Choosing an image processing backend
+
+Active Storage resizes images with the [`image_processing`](https://github.com/janko/image_processing)
+gem, which works through one of two backends: [libvips](https://www.libvips.org), using the
+`ruby-vips` gem, or [ImageMagick](https://imagemagick.org), using the `mini_magick` gem.
+
+Solidus doesn't depend on either backend gem, and neither does `image_processing` 2.0 or later, so
+your store's `Gemfile` has to name the one it uses.
+
+:::info
+
+This applies to Solidus 4.7.5 and later. Earlier 4.7 releases depended on `mini_magick` 4.x and
+required `image_processing` 1.x, which installs both backends.
+
+:::
+
+### Adding the backend gem
+
+The `solidus:install` generator adds the gem that matches your application's variant processor. For
+an existing store, first check which processor it uses:
+
+```bash
+bin/rails runner 'p Rails.application.config.active_storage.variant_processor'
+```
+
+* `:vips` means libvips. This is the default when `config.load_defaults` is set to 7.0 or later.
+* `:mini_magick` or `nil` means ImageMagick.
+
+Then add the matching gem:
+
+```bash
+# For libvips
+bundle add ruby-vips --version ">= 2.2.1" --require=false
+
+# For ImageMagick
+bundle add mini_magick --version ">= 5.1" --require=false
+```
+
+Recent Rails security releases need at least these versions. Without `--version`, Bundler keeps
+the version that is already in your `Gemfile.lock`, which can be older.
+
+Active Storage loads the gem itself, so it doesn't need to be required at boot. If your own code
+calls `Vips` or `MiniMagick` directly, require the library where you use it.
+
+The library behind the gem has to be installed wherever your store runs, including your CI and your
+production image. Recent Rails security releases need libvips 8.13 or later.
+
+### Moving to a patched `image_processing`
+
+Every `image_processing` release before 2.3.1 is covered by one or more
+[security advisories](https://github.com/janko/image_processing/security/advisories), and no 1.x
+release fixes them. Solidus accepts both 1.x and 2.x. `image_processing` 1.x installs both backend
+gems and 2.x installs neither, so add your backend gem before you move:
+
+1. Add the backend gem as described above.
+2. If your `Gemfile` contains `gem "image_processing", "~> 1.2"`, change the requirement to
+   `">= 2.3.1"`. Rails 8.1 adds this line to new applications.
+3. Update the gem and check that Bundler selected 2.3.1 or later:
+
+   ```bash
+   bundle update image_processing --conservative
+   bundle info image_processing
+   ```
+
+:::caution
+
+`bundle update` and `bundle update solidus` also move a store to `image_processing` 2.x, unless its
+`Gemfile` holds the gem at 1.x. If the `Gemfile` doesn't name a backend gem, both backends are
+removed from the bundle. `bundle update solidus --conservative` updates Solidus without changing
+`image_processing`.
+
+:::
+
+`image_processing` 2.0 also changes some defaults. Read its
+[changelog](https://github.com/janko/image_processing/blob/master/CHANGELOG.md) before you
+upgrade.
+
+### Checking that images are processed
+
+Solidus generates each image size the first time it is requested and reuses it afterwards, so a
+page that already shows images proves nothing. Generate a size that doesn't exist yet instead:
+
+```bash
+bin/rails runner 'Spree::Image.first.attachment.attachment.variant(resize_to_limit: [10, 10]).processed; puts "ok"'
+```
+
+The command needs at least one product image, and it stores one small extra variant of it. If the
+backend gem is missing, it raises an error instead of printing `ok`.
+The error is a `LoadError` that names the missing gem. On Rails 8.1 with the `:vips` processor it
+can be a `NoMethodError` on `nil` instead.
+
+### Extensions
+
+`solidus_dev_support` 2.13.0 and later depend on `ruby-vips` for an extension's test application,
+which uses libvips. Install libvips wherever the extension's specs run.
+
 ## Customizing image sizes
 
 By default, Solidus uses the following sizes for product images:
